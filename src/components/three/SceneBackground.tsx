@@ -64,24 +64,22 @@ export default function SceneBackground() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0b0a09]"
     >
       {/* Base wash — always present, so the page looks finished even with no canvas. */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_60%_at_50%_-10%,hsl(var(--glow-a)/0.16),transparent_60%),radial-gradient(ellipse_70%_50%_at_85%_20%,hsl(var(--glow-b)/0.12),transparent_60%)]" />
-      <div className="bg-grid absolute inset-0 opacity-70" />
+      <div className="vignette absolute inset-0" />
 
       {mounted && quality !== "off" && (
-        <div className="absolute inset-0 opacity-90">
+        <div className="absolute inset-0">
           <PipelineScene isDark={isDark} quality={quality} />
         </div>
       )}
 
-      {/* Readability scrim: keeps body copy legible over the moving scene
-          without flattening the depth entirely. */}
-      <div className="absolute inset-0 bg-background/55" />
-
-      {/* Fade the scene out towards the bottom so text stays readable. */}
-      <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-background to-transparent" />
+      {/* Readability scrim: dark on the left where text sits, lighter on the
+          right where the scene's stations appear. Heavier on phones, where
+          the scene sits directly behind the copy. */}
+      <div className="absolute inset-0 bg-[#0b0a09]/70 md:bg-gradient-to-r md:from-[#0b0a09]/80 md:via-[#0b0a09]/40 md:to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#0b0a09] to-transparent" />
     </div>
   );
 }

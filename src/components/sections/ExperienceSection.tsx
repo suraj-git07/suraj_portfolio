@@ -2,202 +2,162 @@
 
 import Image from "next/image";
 import React, { useState } from "react";
-import { ChevronDown, MapPin } from "lucide-react";
+import { Plus } from "lucide-react";
 import Reveal from "../motion/Reveal";
 import SectionHeading from "./SectionHeading";
 import expData, { type Experience } from "../data/ExpData";
 import { cn } from "@/lib/utils";
 
-function ExperienceEntry({
-  exp,
-  defaultOpen,
-}: {
-  exp: Experience;
-  defaultOpen: boolean;
-}) {
+function Entry({ exp, defaultOpen }: { exp: Experience; defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
-  const expandable = Boolean(
-    (exp.positions && exp.positions.length) ||
-      (exp.highlights && exp.highlights.length),
-  );
+  const hasDetail = !!(exp.positions?.length || exp.highlights?.length);
 
   return (
-    <div className="relative pl-12 sm:pl-16">
-      {/* Timeline node */}
-      <span className="absolute left-0 top-1 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background sm:h-12 sm:w-12">
-        <Image
-          src={exp.img}
-          alt=""
-          width={48}
-          height={48}
-          className="h-full w-full rounded-full object-cover p-0.5"
-        />
-      </span>
-
-      <div className="panel overflow-hidden">
-        <button
-          onClick={() => expandable && setOpen((v) => !v)}
-          aria-expanded={expandable ? open : undefined}
-          disabled={!expandable}
-          className={cn(
-            "flex w-full items-start gap-4 p-5 text-left sm:p-6",
-            expandable && "cursor-pointer",
-          )}
-        >
-          <div className="min-w-0 flex-1">
-            <h3 className="text-base font-semibold tracking-tight sm:text-lg">
-              {exp.companyName}
-            </h3>
-            <p className="mt-0.5 text-sm font-medium text-primary">
-              {exp.role}
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground">
-              <span>{exp.timePeriod}</span>
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3 w-3" /> {exp.location}
-              </span>
-            </div>
+    <Reveal>
+      <article className="group relative border-t border-[#efe9dd]/10 py-10 sm:py-12">
+        <div className="grid gap-5 lg:grid-cols-[0.3fr_1fr] lg:gap-14">
+          {/* Date + place */}
+          <div className="lg:pt-2">
+            <p className="label-accent">{exp.timePeriod}</p>
+            <p className="label mt-2">{exp.location}</p>
           </div>
 
-          {expandable && (
-            <ChevronDown
-              className={cn(
-                "mt-1 h-4 w-4 flex-shrink-0 text-muted-foreground transition-transform duration-300",
-                open && "rotate-180 text-primary",
-              )}
-            />
-          )}
-        </button>
-
-        <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-          <p className="text-[13px] leading-relaxed text-muted-foreground">
-            {exp.description}
-          </p>
-
-          {exp.stack && (
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {exp.stack.map((t) => (
-                <span
-                  key={t}
-                  className="rounded-md border border-border/70 bg-secondary/40 px-2 py-1 font-mono text-[10px] text-muted-foreground"
-                >
-                  {t}
-                </span>
-              ))}
+          <div>
+            <div className="flex items-start gap-4">
+              <Image
+                src={exp.img}
+                alt=""
+                width={52}
+                height={52}
+                className="h-[52px] w-[52px] flex-shrink-0 rounded-xl border border-[#efe9dd]/12 bg-[#efe9dd] object-contain p-1.5"
+              />
+              <div className="min-w-0">
+                <h3 className="text-[1.7rem] font-semibold leading-tight tracking-tight sm:text-[2rem]">
+                  {exp.companyName}
+                </h3>
+                <p className="accent-serif mt-0.5 text-[1.35rem] sm:text-[1.5rem]">
+                  {exp.role}
+                </p>
+              </div>
             </div>
-          )}
 
-          {/* Expanded detail */}
-          <div
-            className={cn(
-              "grid transition-[grid-template-rows,opacity] duration-500 ease-out",
-              open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+            <p className="mt-5 max-w-2xl text-[16px] leading-[1.7] text-[#efe9dd]/60">
+              {exp.description}
+            </p>
+
+            {exp.stack && (
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {exp.stack.map((s) => (
+                  <span
+                    key={s}
+                    className="rounded-full border border-[#efe9dd]/12 px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#efe9dd]/60"
+                  >
+                    {s}
+                  </span>
+                ))}
+              </div>
             )}
-          >
-            <div className="overflow-hidden">
-              {exp.highlights && !exp.positions && (
-                <ul className="mt-5 space-y-2.5 border-t border-border/70 pt-5">
-                  {exp.highlights.map((h, i) => (
-                    <li
-                      key={i}
-                      className="flex gap-3 text-[13px] leading-relaxed text-muted-foreground"
-                    >
-                      <span className="mt-[7px] h-1 w-1 flex-shrink-0 rounded-full bg-primary" />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-              )}
 
-              {exp.positions && (
-                <div className="mt-5 space-y-4 border-t border-border/70 pt-5">
-                  {exp.positions.map((pos) => (
-                    <div
-                      key={pos.role + pos.timePeriod}
-                      className="rounded-xl border border-border/70 bg-secondary/25 p-4 sm:p-5"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-sm font-semibold text-primary">
-                          {pos.role}
-                        </h4>
-                        <span className="rounded-full border border-border bg-background/60 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                          {pos.type}
-                        </span>
-                        <span className="ml-auto font-mono text-[11px] text-muted-foreground">
-                          {pos.timePeriod}
-                        </span>
-                      </div>
+            {hasDetail && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setOpen((v) => !v)}
+                  aria-expanded={open}
+                  className="mt-6 inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#efe9dd]/70 transition-colors hover:text-[var(--ch)]"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full border border-current">
+                    <Plus
+                      className={cn(
+                        "h-3 w-3 transition-transform duration-500",
+                        open && "rotate-45",
+                      )}
+                    />
+                  </span>
+                  {open ? "Hide details" : "Show details"}
+                </button>
 
-                      <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground">
-                        {pos.description}
-                      </p>
-
-                      {pos.highlights && (
-                        <ul className="mt-3 space-y-2">
-                          {pos.highlights.map((h, i) => (
-                            <li
-                              key={i}
-                              className="flex gap-3 text-[13px] leading-relaxed text-muted-foreground"
-                            >
-                              <span className="mt-[7px] h-1 w-1 flex-shrink-0 rounded-full bg-primary/70" />
+                {/* grid-rows trick: animates height without measuring */}
+                <div
+                  className={cn(
+                    "grid transition-[grid-template-rows,opacity] duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]",
+                    open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <div className="space-y-9 pt-7">
+                      {exp.highlights && (
+                        <ul className="space-y-3">
+                          {exp.highlights.map((h) => (
+                            <li key={h} className="flex gap-3 text-[15px] leading-[1.65] text-[#efe9dd]/60">
+                              <span className="mt-[0.7em] h-1 w-1 flex-shrink-0 rounded-full bg-[var(--ch)]" />
                               {h}
                             </li>
                           ))}
                         </ul>
                       )}
+
+                      {exp.positions?.map((pos) => (
+                        <div key={pos.role + pos.timePeriod} className="quote">
+                          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                            <h4 className="text-lg font-semibold tracking-tight">
+                              {pos.role}
+                            </h4>
+                            <span className="label">{pos.type}</span>
+                            <span className="label-accent">{pos.timePeriod}</span>
+                          </div>
+                          <p className="mt-2 text-[15px] leading-relaxed text-[#efe9dd]/55">
+                            {pos.description}
+                          </p>
+                          {pos.highlights && (
+                            <ul className="mt-4 space-y-2.5">
+                              {pos.highlights.map((h) => (
+                                <li key={h} className="flex gap-3 text-[14.5px] leading-[1.6] text-[#efe9dd]/55">
+                                  <span className="mt-[0.7em] h-1 w-1 flex-shrink-0 rounded-full bg-[var(--ch)]" />
+                                  {h}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  </div>
                 </div>
-              )}
-            </div>
+              </>
+            )}
           </div>
         </div>
-      </div>
-    </div>
+      </article>
+    </Reveal>
   );
 }
 
 export default function ExperienceSection() {
-  const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? expData : expData.slice(0, 3);
-
   return (
-    <section id="experience" className="section perspective py-24 sm:py-32">
+    <section
+      id="experience"
+      className="section py-28 sm:py-40"
+      style={{ "--ch": "#FF5A1F" } as React.CSSProperties}
+    >
       <SectionHeading
-        index="04"
-        eyebrow="Experience"
-        title="Where I've worked"
-        description="Four years from Web3 developer to Data Engineer — expand any role for the detail."
+        index="05"
+        kicker="Experience"
+        lines={[
+          "The story",
+          <>
+            so <em>far.</em>
+          </>,
+        ]}
+        intro="From campus communities and Web3 to enterprise data platforms."
       />
 
-      <div className="relative mt-14">
-        {/* Timeline spine */}
-        <span
-          aria-hidden
-          className="absolute bottom-6 left-4 top-6 w-px bg-gradient-to-b from-primary/50 via-border to-transparent sm:left-6"
-        />
-
-        <div className="space-y-6">
-          {visible.map((exp, i) => (
-            <Reveal key={exp.companyName} dir="right" delay={i * 80}>
-              <ExperienceEntry exp={exp} defaultOpen={i === 0} />
-            </Reveal>
-          ))}
-        </div>
+      <div className="mt-16 sm:mt-24">
+        {expData.map((exp, i) => (
+          <Entry key={exp.companyName} exp={exp} defaultOpen={i === 0} />
+        ))}
+        <div className="border-t border-[#efe9dd]/10" />
       </div>
-
-      {expData.length > 3 && (
-        <Reveal dir="up" className="mt-10 flex justify-center">
-          <button
-            onClick={() => setShowAll((v) => !v)}
-            className="panel px-6 py-3 text-sm font-medium transition-transform duration-300 hover:-translate-y-0.5 hover:text-primary"
-          >
-            {showAll
-              ? "Show recent only"
-              : `Show all ${expData.length} roles`}
-          </button>
-        </Reveal>
-      )}
     </section>
   );
 }

@@ -1,9 +1,11 @@
 /**
  * Single source of truth for the links that appear in more than one place.
  * Update the résumé here and every button on the site follows.
+ *
+ * The résumé is served from /public so it always matches the site. To update
+ * it, replace public/Suraj_Mishra_Resume.pdf.
  */
-export const RESUME_URL =
-  "https://drive.google.com/file/d/1JNSK54Oa9RGr3lwJKLejVnVU9pwljUdJ/view?usp=sharing";
+export const RESUME_URL = "/Suraj_Mishra_Resume.pdf";
 
 export const GITHUB_URL = "https://github.com/suraj-git07";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/suraj-mishra07/";

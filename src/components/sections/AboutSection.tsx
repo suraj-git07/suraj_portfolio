@@ -2,130 +2,126 @@
 
 import Image from "next/image";
 import React from "react";
-import { Database, GitBranch, Radio, ShieldCheck } from "lucide-react";
 import Reveal from "../motion/Reveal";
-import TiltCard from "../motion/TiltCard";
 import SectionHeading from "./SectionHeading";
-import { education } from "../data/CertData";
 
 const focusAreas = [
   {
-    Icon: Database,
     title: "Batch ETL at scale",
-    body: "PySpark pipelines across multiple source systems into Redshift and Snowflake, tuned with partition pruning, broadcast joins, and skew mitigation.",
+    body: "PySpark pipelines across multiple source systems into Redshift and Snowflake, tuned with partition pruning, broadcast joins and skew mitigation.",
   },
   {
-    Icon: Radio,
     title: "Streaming pipelines",
     body: "Kafka and Azure Event Hubs into Delta Lake with Structured Streaming — checkpointed offsets, idempotent MERGE writes, dead-letter handling.",
   },
   {
-    Icon: ShieldCheck,
     title: "Data quality & governance",
-    body: "Metadata-driven validation frameworks that enforce schema, completeness, and business rules before anything reaches a dashboard.",
+    body: "Metadata-driven validation that enforces schema, completeness and business rules before anything reaches a dashboard.",
   },
   {
-    Icon: GitBranch,
-    title: "Orchestration & observability",
-    body: "Airflow, Argo Workflows, and Kedro with SLA tracking, freshness monitoring, and automated incident creation through ServiceNow.",
+    title: "AI agents & observability",
+    body: "Agents that investigate failures and monitors that catch hung flows — with SLA tracking, Teams alerts and automated incident creation.",
   },
 ];
 
 export default function AboutSection() {
   return (
-    <section id="about" className="section perspective py-24 sm:py-32">
+    <section
+      id="about"
+      className="section py-28 sm:py-40"
+      style={{ "--ch": "#FF5A1F" } as React.CSSProperties}
+    >
       <SectionHeading
         index="01"
-        eyebrow="About"
-        title="Pipelines people can trust"
-        description="I'm a Computer Science graduate working as a Data Engineer at Nagarro, where I build the frameworks that keep enterprise data correct, fresh, and on time. Before data, I spent four years building on-chain — which is where I learned to care about determinism, idempotency, and failure modes long before I met a Spark job."
+        kicker="About"
+        lines={[
+          "Pipelines people",
+          <>
+            can <em>trust.</em>
+          </>,
+        ]}
       />
 
-      <div className="mt-14 grid gap-6 lg:grid-cols-2">
-        {focusAreas.map((area, i) => (
-          <Reveal key={area.title} dir="up" delay={i * 90}>
-            <TiltCard className="h-full">
-              <div className="panel h-full p-6 sm:p-7">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
-                  <area.Icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-5 text-lg font-semibold tracking-tight">
-                  {area.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {area.body}
+      <div className="mt-16 grid gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
+        <div className="space-y-6 text-[17px] leading-[1.7] text-[#efe9dd]/65 sm:text-lg">
+          <Reveal>
+            <div className="mb-2 flex items-center gap-4">
+              <Image
+                src="/profilep.png"
+                alt="Suraj Mishra"
+                width={64}
+                height={64}
+                className="h-16 w-16 rounded-full border border-[#efe9dd]/15 object-cover object-top grayscale-[30%]"
+              />
+              <div>
+                <p className="text-[15px] font-semibold tracking-tight text-[#efe9dd]">
+                  Suraj Mishra
                 </p>
+                <p className="label mt-0.5">Data Engineer · Gurugram</p>
               </div>
-            </TiltCard>
+            </div>
           </Reveal>
-        ))}
-      </div>
-
-      {/* ---------------- Narrative + education ---------------- */}
-      <div className="mt-16 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
-        <div className="space-y-4 text-[15px] leading-relaxed text-muted-foreground">
-          <Reveal dir="left">
-            <p>
-              My day job is the rule-configuration layer and validation engine of
-              a metadata-driven data quality framework that governs{" "}
-              <span className="font-medium text-foreground">
-                60 GB of enterprise data daily
-              </span>{" "}
-              across 12 production pipelines. The interesting part is not the
-              checks themselves — it&apos;s designing them so that consuming
-              teams can add their own rules without touching Spark code.
+          <Reveal>
+            <p className="text-[#efe9dd]/90 sm:text-[1.4rem] sm:leading-[1.5]">
+              I&apos;m a Data Engineer at Nagarro, building the frameworks that
+              keep enterprise data{" "}
+              <span className="accent-serif">correct, fresh and on time</span> —
+              and, increasingly, the AI agents that explain why it wasn&apos;t.
             </p>
           </Reveal>
-          <Reveal dir="left" delay={90}>
+          <Reveal delay={90}>
             <p>
-              Alongside that I tune the pipelines that feed it. Rewriting joins
-              and partitioning strategy on one set of Redshift loads took the
-              run from three hours to forty-five minutes and cut billed EMR
-              hours by 75% — same cluster, better plan.
+              My core work is a metadata-driven data quality engine that governs{" "}
+              <span className="text-[#efe9dd]">60 GB of data daily</span> across
+              12 production pipelines. The interesting part isn&apos;t the checks —
+              it&apos;s designing them so consuming teams add their own rules
+              without touching Spark code.
             </p>
           </Reveal>
-          <Reveal dir="left" delay={180}>
+          <Reveal delay={170}>
             <p>
-              Outside of work I&apos;ve mentored 100+ students through Developer
-              Relations at SDC and GDSC, run technical workshops, and competed in
-              national hackathons. I&apos;ve also spent years on stage in
-              theatre, which turns out to be unreasonably good training for
-              explaining a failed DAG to a room of non-engineers.
+              On top of that I&apos;ve built an{" "}
+              <span className="text-[#efe9dd]">RCA agent</span> that investigates
+              data tickets end to end, a monitoring tool that catches hung flows
+              as well as failed ones, and an automated framework that migrated
+              1,000+ workflows off Azkaban.
+            </p>
+          </Reveal>
+          <Reveal delay={240}>
+            <p>
+              I also mentor junior engineers at project level, and before data I
+              spent four years building on-chain — which is where I learned to
+              care about determinism, idempotency and failure modes long before
+              I met a Spark job.
             </p>
           </Reveal>
         </div>
 
+        {/* Focus areas as hairline rows */}
         <div>
-          <Reveal dir="right">
-            <h3 className="eyebrow mb-5">Education</h3>
+          <Reveal>
+            <p className="label mb-2">What I work on</p>
           </Reveal>
-          <div className="space-y-4">
-            {education.map((e, i) => (
-              <Reveal key={e.school} dir="right" delay={i * 110}>
-                <div className="panel flex items-start gap-4 p-5">
-                  <Image
-                    src={e.logo}
-                    alt=""
-                    width={48}
-                    height={48}
-                    className="h-12 w-12 flex-shrink-0 rounded-xl border border-border bg-background object-contain p-1.5"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold leading-snug">
-                      {e.school}
-                    </p>
-                    <p className="mt-1 text-[13px] text-primary">{e.degree}</p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                      {e.detail}
-                    </p>
-                    <p className="mt-2 font-mono text-[11px] text-muted-foreground">
-                      {e.period}
-                    </p>
+          <ul>
+            {focusAreas.map((area, i) => (
+              <Reveal as="li" key={area.title} delay={i * 80}>
+                <div className="group border-t border-[#efe9dd]/10 py-6 transition-colors duration-500 hover:border-[var(--ch)]">
+                  <div className="flex items-baseline gap-4">
+                    <span className="label-accent tabular-nums">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="text-xl font-semibold tracking-tight">
+                      {area.title}
+                    </h3>
                   </div>
+                  <p className="mt-2 pl-9 text-[15px] leading-relaxed text-[#efe9dd]/55">
+                    {area.body}
+                  </p>
                 </div>
               </Reveal>
             ))}
-          </div>
+            <div className="border-t border-[#efe9dd]/10" />
+          </ul>
         </div>
       </div>
     </section>

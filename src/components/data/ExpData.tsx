@@ -22,17 +22,18 @@ const expData: Experience[] = [
   {
     img: "/Experience/nagarro.jpg",
     companyName: "Nagarro",
-    role: "Associate Data Engineer",
+    role: "Data Engineer",
     location: "Gurugram, India",
     timePeriod: "Jan 2025 — Present",
     description:
-      "Building metadata-driven ETL frameworks, enterprise data quality automation, and workflow observability for production data platforms.",
+      "Building data pipelines, data quality automation and AI agents for an enterprise client's data platform — from the validation engine that keeps data trustworthy to the agents that investigate and monitor it when something goes wrong.",
     stack: [
       "Python",
       "PySpark",
       "SQL",
       "Snowflake",
       "Airflow",
+      "AI Agents",
       "AWS S3/EMR",
       "Amazon Redshift",
       "Argo Workflows",
@@ -41,18 +42,30 @@ const expData: Experience[] = [
     ],
     positions: [
       {
+        role: "Data Engineer",
+        type: "Full-time",
+        timePeriod: "Oct 2026 — Present",
+        description:
+          "Own the reliability layer of an enterprise data platform: AI agents for root-cause analysis, flow monitoring, and the automation that keeps migrations and pipelines running without manual rework.",
+        highlights: [
+          "Designed and built the RCA Agent — a connector-based AI agent that gathers evidence from ticketing, ETL/orchestration, code and warehouse tools, tests competing hypotheses and writes a sourced root-cause report. Fixes go through a preview-and-approve step, and new tools plug in as connectors.",
+          "Created Flow Buddy, a monitoring tool that works over an enterprise ETL platform and connects to tools such as Apache Airflow. It tracks flows, catches node-level failures and hung flows, and sends alerts to Microsoft Teams.",
+          "Built a fully automated framework that migrates Azkaban flows onto the ETL platform — 40+ projects and 1,000+ production workflows, verified with DAG-parity and unit tests.",
+          "Mentored two junior engineers at project level: what to build, how to approach it, and how to get unblocked.",
+        ],
+      },
+      {
         role: "Associate Data Engineer",
         type: "Full-time",
-        timePeriod: "Sep 2025 — Present",
+        timePeriod: "Sep 2025 — Sep 2026",
         description:
-          "Design and build scalable ETL frameworks, data quality solutions, and workflow automation that improve the reliability of enterprise data platforms.",
+          "Designed and built scalable ETL frameworks, data quality solutions and workflow automation that improve the reliability of enterprise data platforms.",
         highlights: [
-          "Engineered the rule-configuration layer and validation engine of a metadata-driven Data Quality & Governance framework (Python, PySpark, AWS S3/EMR) governing 60 GB of enterprise data daily across 12 production pipelines.",
-          "Automated schema, completeness, and business-rule checks with consuming teams so reporting runs on trusted, SLA-compliant data — eliminating 95% of manual verification (20 hrs/week to under 1 hr/week).",
-          "Optimized PySpark ETL pipelines across 5 source systems into Amazon Redshift using partition pruning, broadcast joins, and skew mitigation, shrinking runtime from 3 hours to 45 minutes.",
-          "Lowered billed EMR compute hours by 75% at unchanged cluster configuration, enabling same-day reporting for 3 downstream analytics teams.",
-          "Integrated Airflow with ServiceNow ITSM to auto-raise incident tickets on pipeline failure, and designed a centralized alerting module reused across 20+ production DAGs within a 4-person platform team.",
-          "Reduced Mean-Time-To-Detection (MTTD) from 2 hours to 15 minutes (87%) and extended data-freshness and SLA tracking pipelines using Argo Workflows, Kedro, and Jenkins.",
+          "Engineered the rule-configuration layer and validation engine of a metadata-driven Data Quality & Governance framework (Python, PySpark, AWS S3/EMR, Snowflake) governing 60 GB of data daily across 12 production pipelines.",
+          "Automated schema, completeness and business-rule checks with consuming teams so reporting runs on trusted, SLA-compliant data — eliminating 95% of manual verification (20 hrs/week to under 1 hr/week).",
+          "Optimized PySpark ETL pipelines across 5 source systems into Amazon Redshift using partition pruning, broadcast joins and skew mitigation, cutting runtime from 3 hours to 45 minutes and billed EMR compute hours by 75%.",
+          "Integrated Airflow with ServiceNow ITSM to auto-raise incident tickets on pipeline failure, with a centralized alerting module reused across 20+ production DAGs — Mean-Time-To-Detection down from 2 hours to 15 minutes (87%).",
+          "Extended data-freshness and SLA tracking using Argo Workflows, Kedro and Jenkins, and automated internal operations with AWS Glue and Lambda.",
         ],
       },
       {
@@ -60,11 +73,10 @@ const expData: Experience[] = [
         type: "Traineeship",
         timePeriod: "Jan 2025 — Sep 2025",
         description:
-          "Hands-on training in Python development and DevOps practices, focused on cloud infrastructure, containerization, and automation.",
+          "Hands-on training in Python development and DevOps practices, focused on cloud infrastructure, containerization and automation.",
         highlights: [
           "Built a production-ready Kubernetes cluster on AWS using Kops and Terraform, automating infrastructure provisioning for a 1 master + 1 worker node setup.",
           "Developed “JustEat”, a full-stack food delivery web application in Flask with role-based authentication for customers and restaurant owners.",
-          "Tech stack: Python, Flask, Docker, Kubernetes, Terraform, AWS, Linux.",
         ],
       },
     ],
