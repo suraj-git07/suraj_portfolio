@@ -1,11 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import React, { useMemo, useState } from "react";
-import { ArrowUpRight, Github, Sparkles } from "lucide-react";
+import { ArrowUpRight, Github } from "lucide-react";
 import Reveal from "../motion/Reveal";
-import TiltCard from "../motion/TiltCard";
 import SectionHeading from "./SectionHeading";
 import projects, { type Project } from "../data/ProjectData";
 import { cn } from "@/lib/utils";
@@ -19,167 +17,128 @@ const FILTERS = [
   "Web",
 ] as const;
 
-function ProjectCard({ project }: { project: Project }) {
-  const hasLinks = project.code.length > 1 || project.link.length > 1;
-
+function ProjectCard({ project, i }: { project: Project; i: number }) {
   return (
-    <TiltCard max={5} className="h-full">
-      <article className="panel flex h-full flex-col overflow-hidden">
-        {project.img && (
-          <div className="relative aspect-[16/9] overflow-hidden border-b border-border/70 bg-secondary/30">
-            <Image
-              src={`/Projects/${project.img}`}
-              alt=""
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover transition-transform duration-700 ease-out group-hover/tilt:scale-105"
-            />
-          </div>
-        )}
+    <Reveal delay={(i % 2) * 90}>
+      <article className="card group flex h-full flex-col p-7 sm:p-8">
+        <div className="flex items-center justify-between gap-3">
+          <span className="label-accent">{project.domain}</span>
+          {project.featured && <span className="label">Featured</span>}
+        </div>
 
-        <div className="flex flex-1 flex-col p-6">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-lg font-semibold leading-snug tracking-tight">
-              {project.heading}
-            </h3>
-            {project.featured && (
-              <span
-                className="flex-shrink-0 rounded-full bg-primary/10 p-1.5 text-primary"
-                title="Featured project"
+        <h3 className="mt-5 text-[1.55rem] font-semibold leading-[1.15] tracking-tight">
+          {project.heading}
+        </h3>
+
+        <p className="mt-4 line-clamp-5 flex-1 text-[15px] leading-[1.65] text-[#efe9dd]/55">
+          {project.summary}
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-1.5">
+          {project.tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-full border border-[#efe9dd]/12 px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#efe9dd]/60"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        {(project.code.length > 1 || project.link.length > 1) && (
+          <div className="mt-6 flex items-center gap-5 border-t border-[#efe9dd]/10 pt-5">
+            {project.code.length > 1 && (
+              <Link
+                href={project.code}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#efe9dd]/75 transition-colors hover:text-[var(--ch)]"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-              </span>
+                <Github className="h-3.5 w-3.5" /> Code
+                <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </Link>
+            )}
+            {project.link.length > 1 && (
+              <Link
+                href={project.link}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#efe9dd]/75 transition-colors hover:text-[var(--ch)]"
+              >
+                Live
+                <ArrowUpRight className="h-3 w-3" />
+              </Link>
             )}
           </div>
-
-          <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-            {project.summary}
-          </p>
-
-          <div className="mt-5 flex flex-wrap gap-1.5">
-            {project.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-md border border-border/70 bg-secondary/40 px-2 py-1 font-mono text-[10px] uppercase tracking-wide text-muted-foreground"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          {hasLinks && (
-            <div className="mt-auto flex items-center gap-4 pt-6">
-              {project.link.length > 1 && (
-                <Link
-                  href={project.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
-                >
-                  Live demo <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              )}
-              {project.code.length > 1 && (
-                <Link
-                  href={project.code}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <Github className="h-3.5 w-3.5" /> Source
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
+        )}
       </article>
-    </TiltCard>
+    </Reveal>
   );
 }
 
 export default function ProjectsSection() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
-  const [expanded, setExpanded] = useState(false);
 
-  const filtered = useMemo(
-    () =>
-      filter === "All"
-        ? projects
-        : projects.filter((p) => p.domain === filter),
-    [filter],
-  );
+  const visible = useMemo(() => {
+    const list =
+      filter === "All" ? projects : projects.filter((p) => p.domain === filter);
+    // Featured first, otherwise keep authoring order.
+    return [...list].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+  }, [filter]);
 
-  const visible = expanded ? filtered : filtered.slice(0, 6);
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { All: projects.length };
+    projects.forEach((p) => (c[p.domain] = (c[p.domain] ?? 0) + 1));
+    return c;
+  }, []);
 
   return (
-    <section id="projects" className="section perspective py-24 sm:py-32">
+    <section
+      id="projects"
+      className="section py-28 sm:py-40"
+      style={{ "--ch": "#FF7A90" } as React.CSSProperties}
+    >
       <SectionHeading
-        index="03"
-        eyebrow="Work"
-        title="Things I've built"
-        description="Data platforms first, with a long tail of infrastructure, AI, and on-chain work from before I specialised."
+        index="04"
+        kicker="Projects"
+        lines={[
+          "Things I built",
+          <>
+            on my <em>own time.</em>
+          </>,
+        ]}
+        intro="Pipelines, infrastructure, agents and a few on-chain experiments. Most have code you can read."
       />
 
-      {/* Filters */}
-      <Reveal dir="up" className="mt-10">
-        <div className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => {
-            const count =
-              f === "All"
-                ? projects.length
-                : projects.filter((p) => p.domain === f).length;
-            if (count === 0) return null;
-
-            return (
-              <button
-                key={f}
-                onClick={() => {
-                  setFilter(f);
-                  setExpanded(false);
-                }}
-                aria-pressed={filter === f}
-                className={cn(
-                  "chip cursor-pointer",
-                  filter === f &&
-                    "!border-primary/50 !bg-primary/10 text-primary",
-                )}
-              >
-                {f}
-                <span className="font-mono text-[10px] opacity-60">
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+      <Reveal delay={120}>
+        <div className="mt-14 flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
+          {FILTERS.filter((f) => counts[f]).map((f) => (
+            <button
+              key={f}
+              type="button"
+              role="tab"
+              aria-selected={filter === f}
+              onClick={() => setFilter(f)}
+              className={cn(
+                "pill !px-4 !py-2",
+                filter === f && "pill-solid",
+              )}
+            >
+              {f}
+              <span className="tabular-nums opacity-60">{counts[f]}</span>
+            </button>
+          ))}
         </div>
       </Reveal>
 
-      {/* Grid */}
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
-        {visible.map((project, i) => (
-          <Reveal
-            key={project.heading}
-            dir="up"
-            delay={(i % 2) * 90}
-            className="h-full"
-          >
-            <ProjectCard project={project} />
-          </Reveal>
+      <div
+        key={filter}
+        className="mt-10 grid gap-5 sm:gap-6 md:grid-cols-2"
+      >
+        {visible.map((p, i) => (
+          <ProjectCard key={p.heading} project={p} i={i} />
         ))}
       </div>
-
-      {filtered.length > 6 && (
-        <Reveal dir="up" className="mt-10 flex justify-center">
-          <button
-            onClick={() => setExpanded((v) => !v)}
-            className="panel px-6 py-3 text-sm font-medium transition-transform duration-300 hover:-translate-y-0.5 hover:text-primary"
-          >
-            {expanded
-              ? "Show less"
-              : `Show all ${filtered.length} projects`}
-          </button>
-        </Reveal>
-      )}
     </section>
   );
 }

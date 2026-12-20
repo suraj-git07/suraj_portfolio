@@ -42,6 +42,8 @@ import {
   SiEthereum,
   SiDelta,
   SiJson,
+  SiAnthropic,
+  SiMicrosoftteams,
 } from "react-icons/si";
 
 export interface Skill {
@@ -58,6 +60,22 @@ export interface SkillCategory {
 }
 
 const skillsCategories: SkillCategory[] = [
+  {
+    category: "AI & Automation",
+    blurb: "Agents that investigate, monitor and automate the data work.",
+    accent: "#FFB224",
+    skills: [
+      { name: "AI Agents", icon: SiAnthropic, color: "#D97757" },
+      { name: "Claude", icon: SiAnthropic, color: "#D97757" },
+      { name: "LLM Tool & Connector Design" },
+      { name: "Prompt Engineering" },
+      { name: "Human-in-the-loop Workflows" },
+      { name: "Root Cause Analysis" },
+      { name: "Workflow Automation" },
+      { name: "LangGraph" },
+      { name: "Teams Alerting", icon: SiMicrosoftteams, color: "#6264A7" },
+    ],
+  },
   {
     category: "Languages & Querying",
     blurb: "The day-to-day tools for moving and shaping data.",

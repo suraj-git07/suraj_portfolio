@@ -177,7 +177,7 @@ const projects: Project[] = [
   {
     heading: "This Portfolio",
     summary:
-      "A 3D scroll-driven portfolio built with Next.js, React Three Fiber, and Tailwind. Features a WebGL pipeline scene that responds to scroll, depth-based section reveals, and a performance budget that degrades gracefully on mobile and for reduced-motion users.",
+      "A chapter-based scroll portfolio built with Next.js, React Three Fiber and Tailwind. Warm editorial type, a counting intro, a chapter navigator with a scroll-progress ring, Lenis smooth scrolling, and a WebGL ember field that degrades gracefully on phones and for reduced-motion users.",
     code: "https://github.com/suraj-git07/suraj_portfolio",
     link: "https://suraj-portfolio-c0mpmpfy8-surajgit07s-projects.vercel.app/",
     img: "portfolio.png",

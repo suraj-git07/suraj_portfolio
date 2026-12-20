@@ -1,12 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Sora, JetBrains_Mono } from "next/font/google";
+import { Inter_Tight, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "../styles/globals.css";
 import { ThemeProvider } from "@/components/themeContext";
 
-const sora = Sora({
+/* Tight grotesque for headlines and body, italic serif for the accent words,
+   mono for labels — the three voices the whole site is set in. */
+const sans = Inter_Tight({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -19,17 +28,22 @@ const mono = JetBrains_Mono({
 
 const SITE_URL = "https://suraj-portfolio-c0mpmpfy8-surajgit07s-projects.vercel.app";
 
+const DESCRIPTION =
+  "Data Engineer building batch and streaming pipelines with PySpark, Kafka, Snowflake and Airflow — and AI agents that investigate and monitor them. Databricks Professional and SnowPro Core certified.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Suraj Mishra — Data Engineer",
+    default: "Suraj Mishra — Data Engineer · AI Agents & Automation",
     template: "%s · Suraj Mishra",
   },
-  description:
-    "Data Engineer building batch and streaming pipelines with PySpark, Kafka, Snowflake, dbt, and Airflow across AWS and Azure. Databricks Professional & SnowPro Core certified.",
+  description: DESCRIPTION,
   keywords: [
     "Suraj Mishra",
     "Data Engineer",
+    "AI Agents",
+    "Root Cause Analysis",
+    "Data Pipeline Monitoring",
     "PySpark",
     "Apache Kafka",
     "Snowflake",
@@ -45,26 +59,23 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    title: "Suraj Mishra : Data Engineer",
+    title: "Suraj Mishra — Data Engineer · AI Agents & Automation",
     description:
-      "Batch & streaming data pipelines, data quality frameworks, and cloud-native data platforms.",
+      "Data pipelines you can trust, and AI agents that explain why they broke.",
     siteName: "Suraj Mishra",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Suraj Mishra : Data Engineer",
+    title: "Suraj Mishra — Data Engineer · AI Agents & Automation",
     description:
-      "Batch & streaming data pipelines, data quality frameworks, and cloud-native data platforms.",
+      "Data pipelines you can trust, and AI agents that explain why they broke.",
     creator: "@Suraj_Mishra7",
   },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f8fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1015" },
-  ],
+  themeColor: "#0B0A09",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -74,12 +85,16 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sora.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`dark ${sans.variable} ${serif.variable} ${mono.variable}`}
+    >
       <body className="font-sans">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
-          enableSystem
+          forcedTheme="dark"
           disableTransitionOnChange
         >
           {children}

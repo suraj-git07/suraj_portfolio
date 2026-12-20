@@ -1,198 +1,205 @@
 "use client";
 
-import Link from "next/link";
-import React, { useCallback, useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
-import Change from "./themeChange";
+import React, { useEffect, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { CHAPTERS } from "@/lib/chapters";
+import { GITHUB_URL, LINKEDIN_URL, RESUME_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { RESUME_URL } from "@/lib/site";
 
-const SECTIONS = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
-  { id: "projects", label: "Projects" },
-  { id: "experience", label: "Experience" },
-  { id: "certifications", label: "Certs" },
-  { id: "connect", label: "Connect" },
-] as const;
+const RING = 2 * Math.PI * 17;
 
-/** Thin progress bar pinned to the very top of the viewport. */
-function ScrollProgress() {
+/** Smooth-scroll to a chapter; falls back to the native anchor if Lenis is idle. */
+function go(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+export default function Navbar() {
+  const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [open, setOpen] = useState(false);
 
+  /* Scroll-spy: the chapter crossing the middle of the viewport is "current". */
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const i = CHAPTERS.findIndex((c) => c.id === entry.target.id);
+          if (i >= 0) setActive(i);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px", threshold: 0 },
+    );
+    CHAPTERS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  /* Overall progress drives the ring around the menu button. */
   useEffect(() => {
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
+      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  return (
-    <div
-      aria-hidden
-      className="absolute inset-x-0 top-0 h-[2px] origin-left bg-gradient-to-r from-primary via-primary to-violet-400 transition-transform duration-150 ease-out"
-      style={{ transform: `scaleX(${progress / 100})` }}
-    />
-  );
-}
-
-export default function Navbar() {
-  const [active, setActive] = useState<string>("home");
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  /* Scroll-spy: mark the section currently closest to the top of the viewport. */
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (visible) setActive(visible.target.id);
-      },
-      { rootMargin: "-45% 0px -50% 0px", threshold: 0 },
-    );
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = "";
+    };
+  }, [open]);
 
-    SECTIONS.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    document.body.classList.toggle("modal-open", menuOpen);
-    return () => document.body.classList.remove("modal-open");
-  }, [menuOpen]);
-
-  const go = useCallback((id: string) => {
-    setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
+  const chapter = CHAPTERS[active];
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      <ScrollProgress />
-
-      <nav
-        className={cn(
-          "mx-auto mt-3 flex max-w-6xl items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-300 sm:px-5",
-          scrolled ? "glass-strong shadow-lg shadow-black/5" : "border-transparent bg-transparent",
-        )}
-        style={{ width: "calc(100% - 1.5rem)" }}
+    <>
+      <header
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-start justify-between p-4 sm:p-7"
+        style={{ "--ch": chapter.accent } as React.CSSProperties}
       >
+        {/* Mark */}
         <button
+          type="button"
           onClick={() => go("home")}
-          className="flex items-center gap-2.5 text-sm font-bold tracking-tight"
           aria-label="Back to top"
+          className="pointer-events-auto flex h-11 w-11 items-center justify-center text-[#efe9dd] transition-transform duration-500 hover:rotate-[60deg]"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-[13px] font-bold text-primary-foreground">
-            SM
-          </span>
-          <span className="hidden sm:inline">Suraj Mishra</span>
+          <svg viewBox="0 0 40 40" className="h-9 w-9" fill="none" aria-hidden>
+            <path
+              d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z"
+              stroke="currentColor"
+              strokeWidth="1.4"
+            />
+            <circle cx="20" cy="20" r="3" fill="var(--ch)" />
+          </svg>
         </button>
 
-        {/* Desktop nav */}
-        <div className="hidden items-center gap-1 md:flex">
-          {SECTIONS.map(({ id, label }) => (
-            <button
-              key={id}
-              onClick={() => go(id)}
-              aria-current={active === id ? "true" : undefined}
-              className={cn(
-                "relative rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
-                active === id
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {label}
-              {active === id && (
-                <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-primary" />
-              )}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-secondary/50 transition-colors hover:text-primary">
-            <Change />
-          </div>
-
+        {/* Chapter pill */}
+        <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-[#efe9dd]/12 bg-[#0b0a09]/70 py-1.5 pl-5 pr-1.5 backdrop-blur-xl">
+          <span className="font-mono text-[11px] tracking-[0.18em] ch-text tabular-nums">
+            {chapter.index}
+          </span>
+          <span className="hidden min-w-[7.5rem] text-[15px] font-medium tracking-tight sm:block">
+            {chapter.label}
+          </span>
           <button
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-secondary/50 md:hidden"
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            className="relative flex h-11 w-11 items-center justify-center rounded-full"
           >
-            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <svg viewBox="0 0 40 40" className="absolute inset-0 -rotate-90" aria-hidden>
+              <circle cx="20" cy="20" r="17" fill="none" stroke="#efe9dd" strokeOpacity="0.14" strokeWidth="1.5" />
+              <circle
+                cx="20"
+                cy="20"
+                r="17"
+                fill="none"
+                stroke="var(--ch)"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeDasharray={RING}
+                strokeDashoffset={RING * (1 - progress)}
+              />
+            </svg>
+            <span className="relative flex h-3 w-4 flex-col justify-between">
+              <span
+                className={cn(
+                  "h-px w-full bg-[#efe9dd] transition-transform duration-500",
+                  open && "translate-y-[5.5px] rotate-45",
+                )}
+              />
+              <span
+                className={cn(
+                  "h-px w-full bg-[#efe9dd] transition-transform duration-500",
+                  open && "-translate-y-[5.5px] -rotate-45",
+                )}
+              />
+            </span>
           </button>
         </div>
-      </nav>
+      </header>
 
-      {/* Mobile sheet */}
+      {/* Full-screen chapter index */}
       <div
         className={cn(
-          "fixed inset-0 top-0 z-[-1] md:hidden",
-          menuOpen ? "pointer-events-auto" : "pointer-events-none",
+          "fixed inset-0 z-40 bg-[#0b0a09]/95 backdrop-blur-2xl transition-[opacity,visibility] duration-500",
+          open ? "visible opacity-100" : "invisible opacity-0",
         )}
+        aria-hidden={!open}
       >
-        <div
-          onClick={() => setMenuOpen(false)}
-          className={cn(
-            "absolute inset-0 bg-background/70 backdrop-blur-sm transition-opacity duration-300",
-            menuOpen ? "opacity-100" : "opacity-0",
-          )}
-        />
-        <div
-          className={cn(
-            "glass-strong absolute inset-x-3 top-[4.5rem] rounded-2xl p-2 transition-all duration-300",
-            menuOpen
-              ? "translate-y-0 opacity-100"
-              : "-translate-y-4 opacity-0",
-          )}
-        >
-          {SECTIONS.map(({ id, label }) => (
-            <button
-              key={id}
-              onClick={() => go(id)}
-              className={cn(
-                "flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors",
-                active === id
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
-              )}
-            >
-              {label}
-              <span className="font-mono text-[10px] opacity-50">
-                {String(SECTIONS.findIndex((s) => s.id === id) + 1).padStart(2, "0")}
-              </span>
-            </button>
-          ))}
+        <nav className="mx-auto flex h-full max-w-[1240px] flex-col justify-center px-6 pb-10 pt-28 sm:px-10">
+          <p className="label mb-6">Chapters</p>
+          <ul>
+            {CHAPTERS.map((c, i) => (
+              <li
+                key={c.id}
+                className={cn(
+                  "transition-[opacity,transform] duration-700",
+                  open ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0",
+                )}
+                style={{ transitionDelay: open ? `${120 + i * 45}ms` : "0ms" }}
+              >
+                <button
+                  type="button"
+                  tabIndex={open ? 0 : -1}
+                  onClick={() => {
+                    setOpen(false);
+                    window.setTimeout(() => go(c.id), 120);
+                  }}
+                  className="group flex w-full items-baseline gap-5 border-b border-[#efe9dd]/10 py-2.5 text-left sm:py-3"
+                  style={{ "--ch": c.accent } as React.CSSProperties}
+                >
+                  <span className="w-8 font-mono text-[11px] tracking-[0.18em] text-[#efe9dd]/40 transition-colors group-hover:text-[var(--ch)]">
+                    {c.index}
+                  </span>
+                  <span
+                    className={cn(
+                      "display text-[clamp(2rem,6vw,4.25rem)] transition-all duration-500 group-hover:translate-x-3 group-hover:text-[var(--ch)]",
+                      active === i ? "text-[var(--ch)]" : "text-[#efe9dd]",
+                    )}
+                  >
+                    {c.label}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
 
-          <Link
-            href={RESUME_URL}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => setMenuOpen(false)}
-            className="mt-2 flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
-          >
-            Download résumé
-          </Link>
-        </div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {[
+              { href: RESUME_URL, label: "Résumé" },
+              { href: LINKEDIN_URL, label: "LinkedIn" },
+              { href: GITHUB_URL, label: "GitHub" },
+            ].map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                target="_blank"
+                rel="noreferrer"
+                tabIndex={open ? 0 : -1}
+                className="pill"
+              >
+                {l.label}
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
+            ))}
+          </div>
+        </nav>
       </div>
-    </header>
+    </>
   );
 }
