@@ -3,7 +3,6 @@
 A 3D, scroll-driven portfolio for a data engineer. Built with Next.js App Router,
 React Three Fiber, and Tailwind.
 
-<!-- Redesigned Dec 2026: chapter layout with a scroll-driven 3D pipeline. -->
 
 ## Getting started
 
